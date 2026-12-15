@@ -81,6 +81,68 @@ export const validateFileSize = (buffer: Buffer, filename: string): Effect.Effec
     ? Effect.fail(new FileTooLargeError({ filename, size: buffer.length, maxSize: MAX_FILE_SIZE }))
     : Effect.void
 
+export const DEFAULT_CONTENT_TYPE = "application/octet-stream"
+
+/**
+ * Extension-to-MIME table for the types Huly accepts. Every value is a member of
+ * ALLOWED_CONTENT_TYPES so an inferred type never fails `validateContentType`.
+ */
+const CONTENT_TYPE_BY_EXTENSION = new Map<string, string>([
+  ["jpg", "image/jpeg"],
+  ["jpeg", "image/jpeg"],
+  ["png", "image/png"],
+  ["gif", "image/gif"],
+  ["webp", "image/webp"],
+  ["svg", "image/svg+xml"],
+  ["bmp", "image/bmp"],
+  ["tif", "image/tiff"],
+  ["tiff", "image/tiff"],
+  ["pdf", "application/pdf"],
+  ["doc", "application/msword"],
+  ["docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  ["xls", "application/vnd.ms-excel"],
+  ["xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+  ["ppt", "application/vnd.ms-powerpoint"],
+  ["pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+  ["txt", "text/plain"],
+  ["log", "text/plain"],
+  ["csv", "text/csv"],
+  ["md", "text/markdown"],
+  ["markdown", "text/markdown"],
+  ["html", "text/html"],
+  ["htm", "text/html"],
+  ["zip", "application/zip"],
+  ["tar", "application/x-tar"],
+  ["gz", "application/gzip"],
+  ["tgz", "application/gzip"],
+  ["7z", "application/x-7z-compressed"],
+  ["rar", "application/x-rar-compressed"],
+  ["mp3", "audio/mpeg"],
+  ["wav", "audio/wav"],
+  ["ogg", "audio/ogg"],
+  ["mp4", "video/mp4"],
+  ["webm", "video/webm"],
+  ["mov", "video/quicktime"],
+  ["json", "application/json"],
+  ["xml", "application/xml"],
+  ["js", "application/javascript"],
+  ["mjs", "application/javascript"]
+])
+
+export const contentTypeFromFilename = (filename: string): string => {
+  const separator = filename.lastIndexOf(".")
+  if (separator <= 0 || separator === filename.length - 1) return DEFAULT_CONTENT_TYPE
+  return CONTENT_TYPE_BY_EXTENSION.get(filename.slice(separator + 1).toLowerCase()) ?? DEFAULT_CONTENT_TYPE
+}
+
+/**
+ * Resolve the content type for an upload: keep an explicitly supplied value, and
+ * otherwise infer it from the filename extension. Callers pass the resolved value
+ * to both `validateContentType` and the storage upload.
+ */
+export const resolveContentType = (contentType: string | undefined, filename: string): string =>
+  contentType === undefined || contentType.trim() === "" ? contentTypeFromFilename(filename) : contentType
+
 export const validateContentType = (
   contentType: string,
   filename: string

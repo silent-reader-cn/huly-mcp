@@ -294,10 +294,12 @@ export const buildCliCommandConfig = (tool: ToolDefinition, spec: CliCommandSpec
   const behaviorFields = behaviorFieldSets(fields, spec)
   const options = [
     ...globalOptions,
+    // Positional fields stay registered as named flags as well: every command keeps its
+    // short positional form, and agents that only emit `--flag value` can still drive it.
     ...fieldOptions(
       tool.inputSchema,
       spec,
-      new Map([...fields].filter(([, field]) => !spec.positional.includes(field.fieldName))),
+      fields,
       collectRequiredFieldNames(tool.inputSchema),
       behaviorFields.text,
       behaviorFields.base64

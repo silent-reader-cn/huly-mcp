@@ -23,7 +23,13 @@ import {
   DriveInvalidMoveError,
   DrivePathConflictError
 } from "../errors-drive.js"
-import { getBufferFromParams, HulyStorageClient, validateContentType, validateFileSize } from "../storage.js"
+import {
+  getBufferFromParams,
+  HulyStorageClient,
+  resolveContentType,
+  validateContentType,
+  validateFileSize
+} from "../storage.js"
 import { toDriveItemSummary, toFileVersionSummary } from "./drive-mappers.js"
 import { childPath, normalizeDrivePath, rewriteMovedFolderDescendantPath } from "./drive-path.js"
 import {
@@ -63,9 +69,10 @@ export const uploadDriveFileVersion = (
     const file = yield* resolveFile(client, driveSpace, params.drive, params.file)
     const source = uploadSource(params)
     const buffer = yield* getBufferFromParams(source)
-    yield* validateContentType(params.contentType, file.title)
+    const contentType = resolveContentType(params.contentType, file.title)
+    yield* validateContentType(contentType, file.title)
     yield* validateFileSize(buffer, file.title)
-    const uploaded = yield* storage.uploadFile(file.title, buffer, params.contentType)
+    const uploaded = yield* storage.uploadFile(file.title, buffer, contentType)
     const now = yield* Clock.currentTimeMillis
     const nextVersion = file.version + 1
     const versionId = toRef<FileVersion>(generateId())

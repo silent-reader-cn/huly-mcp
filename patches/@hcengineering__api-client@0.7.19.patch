@@ -1,8 +1,45 @@
 diff --git a/lib/rest/rest.js b/lib/rest/rest.js
-index e680d7030eae2423d231d8afb84410ad709a5e1a..631f0ccf0277c8769a31460265e36b6a646af599 100644
+index e680d7030eae2423d231d8afb84410ad709a5e1a..7db757f1585bbebaa9e4cb86a12a5f76cf641518 100644
 --- a/lib/rest/rest.js
 +++ b/lib/rest/rest.js
-@@ -92,7 +92,7 @@ class RestClientImpl {
+@@ -42,6 +42,36 @@ function isRLE(err) {
+   return err.message === rateLimitError;
+ }
+ __name(isRLE, "isRLE");
++const MODEL_APPLICATION_DRIFT_MARKER = "failed to apply model transaction";
++const modelDriftLogLevel = () => typeof process === "undefined" ? "" : String(process.env.HULY_MODEL_DRIFT_LOG ?? "").toLowerCase().trim();
++const modelDriftLogEnabled = (mode) => {
++  const level = modelDriftLogLevel();
++  return level === "all" || mode === "summary" && (level === "1" || level === "true" || level === "summary");
++};
++function suppressModelApplicationDriftWarnings(ctx) {
++  const drift = { skipped: 0 };
++  const baseLogger = ctx.logger;
++  ctx.logger = {
++    ...baseLogger,
++    warn: (message, args) => {
++      if (message.includes(MODEL_APPLICATION_DRIFT_MARKER)) {
++        drift.skipped++;
++        if (modelDriftLogEnabled("all")) baseLogger.warn(message, args);
++        return;
++      }
++      baseLogger.warn(message, args);
++    }
++  };
++  return drift;
++}
++__name(suppressModelApplicationDriftWarnings, "suppressModelApplicationDriftWarnings");
++function reportModelApplicationDrift(ctx, drift) {
++  if (drift.skipped === 0 || !modelDriftLogEnabled("summary")) return;
++  ctx.logger.warn(
++    `model drift: skipped ${drift.skipped} model transaction(s); the server model is newer than this client's bundled model`
++  );
++}
++__name(reportModelApplicationDrift, "reportModelApplicationDrift");
+ class RestClientImpl {
+   constructor(endpoint, workspace, token) {
+     this.workspace = workspace;
+@@ -92,7 +122,7 @@ class RestClientImpl {
      if (result.error !== void 0) {
        throw new import_platform.PlatformError(result.error);
      }
@@ -11,7 +48,7 @@ index e680d7030eae2423d231d8afb84410ad709a5e1a..631f0ccf0277c8769a31460265e36b6a
        for (const d of result) {
          if (d.$lookup !== void 0) {
            for (const [k, v] of Object.entries(d.$lookup)) {
-@@ -106,8 +106,8 @@ class RestClientImpl {
+@@ -106,8 +136,8 @@ class RestClientImpl {
            }
          }
        }
@@ -21,6 +58,16 @@ index e680d7030eae2423d231d8afb84410ad709a5e1a..631f0ccf0277c8769a31460265e36b6a
      for (const doc of result) {
        if (doc._class == null) {
          doc._class = _class;
+@@ -186,7 +216,9 @@ class RestClientImpl {
+       const hierarchy = new import_core.Hierarchy();
+       const model = new import_core.ModelDb(hierarchy);
+       const ctx = new import_core.MeasureMetricsContext("loadModel", {});
++      const drift = suppressModelApplicationDriftWarnings(ctx);
+       (0, import_core.buildModel)(ctx, modelResponse, void 0, hierarchy, model);
++      reportModelApplicationDrift(ctx, drift);
+       return { hierarchy, model };
+     }, isRLE);
+     if (result.error !== void 0) {
 diff --git a/lib/rest/rest.js.map b/lib/rest/rest.js.map
 index 38ecd1a3d2fb78d4120f74799d0fe175cb96344e..833c51008f87ec3613076548dfd47cdba842ff4b 100644
 --- a/lib/rest/rest.js.map
@@ -35,10 +82,72 @@ index 38ecd1a3d2fb78d4120f74799d0fe175cb96344e..833c51008f87ec3613076548dfd47cdb
    "names": ["import_utils"]
  }
 diff --git a/src/rest/rest.ts b/src/rest/rest.ts
-index 827e2dbbf3e9c75e3181020e6fc78fe5ecc16594..a6d2186b9b5bd0474ee4fcc74414b12ff527684b 100644
+index 827e2dbbf3e9c75e3181020e6fc78fe5ecc16594..3fa15270e633e968a44554c5a291e79fc6c500ce 100644
 --- a/src/rest/rest.ts
 +++ b/src/rest/rest.ts
-@@ -122,7 +122,7 @@ export class RestClientImpl implements RestClient {
+@@ -27,6 +27,7 @@ import {
+   type FindResult,
+   Hierarchy,
+   MeasureMetricsContext,
++  type MeasureContext,
+   ModelDb,
+   OperationDomain,
+   PersonId,
+@@ -62,6 +63,53 @@ function isRLE (err: any): boolean {
+   return err.message === rateLimitError
+ }
+ 
++/**
++ * Model-application drift happens whenever the server model is newer than the
++ * model bundled with this client: Huly re-emits model transactions whose target
++ * documents were created by model versions this client never applied, and
++ * `buildModel` warns once per skipped transaction. That turns into dozens of
++ * useless stderr lines on every connection, so the per-transaction warnings are
++ * counted instead and reported as a single line only when HULY_MODEL_DRIFT_LOG
++ * asks for it (`summary`, `1`, `true`, or `all` for per-transaction output).
++ */
++const MODEL_APPLICATION_DRIFT_MARKER = 'failed to apply model transaction'
++
++const modelDriftLogLevel = (): string =>
++  typeof process === 'undefined' ? '' : String(process.env.HULY_MODEL_DRIFT_LOG ?? '').toLowerCase().trim()
++
++const modelDriftLogEnabled = (mode: 'summary' | 'all'): boolean => {
++  const level = modelDriftLogLevel()
++  return level === 'all' || (mode === 'summary' && (level === '1' || level === 'true' || level === 'summary'))
++}
++
++interface ModelApplicationDrift {
++  skipped: number
++}
++
++function suppressModelApplicationDriftWarnings (ctx: MeasureContext): ModelApplicationDrift {
++  const drift: ModelApplicationDrift = { skipped: 0 }
++  const baseLogger = ctx.logger
++  ctx.logger = {
++    ...baseLogger,
++    warn: (message: string, args?: Record<string, any>) => {
++      if (message.includes(MODEL_APPLICATION_DRIFT_MARKER)) {
++        drift.skipped++
++        if (modelDriftLogEnabled('all')) baseLogger.warn(message, args)
++        return
++      }
++      baseLogger.warn(message, args)
++    }
++  }
++  return drift
++}
++
++function reportModelApplicationDrift (ctx: MeasureContext, drift: ModelApplicationDrift): void {
++  if (drift.skipped === 0 || !modelDriftLogEnabled('summary')) return
++  ctx.logger.warn(
++    `model drift: skipped ${drift.skipped} model transaction(s); the server model is newer than this client's bundled model`
++  )
++}
++
+ export class RestClientImpl implements RestClient {
+   endpoint: string
+ 
+@@ -122,7 +170,7 @@ export class RestClientImpl implements RestClient {
        throw new PlatformError(result.error)
      }
  
@@ -47,7 +156,7 @@ index 827e2dbbf3e9c75e3181020e6fc78fe5ecc16594..a6d2186b9b5bd0474ee4fcc74414b12f
        // We need to extract lookup map to document lookups
        for (const d of result) {
          if (d.$lookup !== undefined) {
-@@ -135,8 +135,8 @@ export class RestClientImpl implements RestClient {
+@@ -135,8 +183,8 @@ export class RestClientImpl implements RestClient {
            }
          }
        }
@@ -57,3 +166,13 @@ index 827e2dbbf3e9c75e3181020e6fc78fe5ecc16594..a6d2186b9b5bd0474ee4fcc74414b12f
  
      // We need to revert deleted query simple values.
      // We need to get rid of simple query parameters matched in documents
+@@ -235,7 +283,9 @@ export class RestClientImpl implements RestClient {
+       const model = new ModelDb(hierarchy)
+ 
+       const ctx = new MeasureMetricsContext('loadModel', {})
++      const drift = suppressModelApplicationDriftWarnings(ctx)
+       buildModel(ctx, modelResponse, undefined, hierarchy, model)
++      reportModelApplicationDrift(ctx, drift)
+ 
+       return { hierarchy, model }
+     }, isRLE)

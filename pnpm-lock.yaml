@@ -190,7 +190,7 @@ overrides:
   '@hcengineering/setting@0.7.382>@hcengineering/ui': 0.7.0
 
 patchedDependencies:
-  '@hcengineering/api-client@0.7.19': 6448e9bb0f5199b362ab285ce912e132868029db2e5eda9873e20fc233314c09
+  '@hcengineering/api-client@0.7.19': 7d609e233f9fa015fbd35b4caba92c68a081c24017593d3f8689c2caa984de90
   effect@4.1.7: 8ff2aa9552cea941f32ab6e164b595dee547715bf30d512b060ee72c7242ab84
 
 importers:
@@ -230,7 +230,7 @@ importers:
         version: 0.7.3
       '@hcengineering/api-client':
         specifier: 0.7.19
-        version: 0.7.19(patch_hash=6448e9bb0f5199b362ab285ce912e132868029db2e5eda9873e20fc233314c09)(prosemirror-inputrules@1.5.1)(prosemirror-model@1.25.4)(prosemirror-state@1.4.4)(prosemirror-view@1.41.6)
+        version: 0.7.19(patch_hash=7d609e233f9fa015fbd35b4caba92c68a081c24017593d3f8689c2caa984de90)(prosemirror-inputrules@1.5.1)(prosemirror-model@1.25.4)(prosemirror-state@1.4.4)(prosemirror-view@1.41.6)
       '@hcengineering/attachment':
         specifier: 0.7.0
         version: 0.7.0
@@ -380,7 +380,7 @@ importers:
         version: 9.1.7
       ioredis:
         specifier: 6.1.0
-        version: 6.1.0
+        version: 6.1.0(supports-color@7.2.0)
       jscpd:
         specifier: ^5.4.3
         version: 5.4.3
@@ -1121,9 +1121,6 @@ packages:
 
   '@hcengineering/rpc@0.7.18':
     resolution: {integrity: sha512-L393qKhpjttoYl+3fa92BQ6FQswwoLRG9QRzdJ03zJ6r3kIdM4N7+bLkaWEpFaRI31fLGwx0Ao/9jbO2MmB9aQ==}
-
-  '@hcengineering/setting@0.7.0':
-    resolution: {integrity: sha512-HQAyYjHZeE0k29i5M8uzrCgM8VpbmHx+4J0uJiDrFT0Zlt75NEud6IZJ+1OmQ6+PAXpqrieK8ISYxSlvU/zrzw==}
 
   '@hcengineering/setting@0.7.382':
     resolution: {integrity: sha512-gUj9qSy7UF0vuI6Xlou6hGUgAFvQP42l5jlzU4fBc1QT8iIgWoy9GWpibu1gcPMgiZ9Hfy/LkSLvduaTX6UIpA==}
@@ -4106,7 +4103,7 @@ snapshots:
     dependencies:
       '@hcengineering/platform': 0.7.423
 
-  '@hcengineering/api-client@0.7.19(patch_hash=6448e9bb0f5199b362ab285ce912e132868029db2e5eda9873e20fc233314c09)(prosemirror-inputrules@1.5.1)(prosemirror-model@1.25.4)(prosemirror-state@1.4.4)(prosemirror-view@1.41.6)':
+  '@hcengineering/api-client@0.7.19(patch_hash=7d609e233f9fa015fbd35b4caba92c68a081c24017593d3f8689c2caa984de90)(prosemirror-inputrules@1.5.1)(prosemirror-model@1.25.4)(prosemirror-state@1.4.4)(prosemirror-view@1.41.6)':
     dependencies:
       '@hcengineering/account-client': 0.7.25
       '@hcengineering/client': 0.7.19
@@ -4153,7 +4150,7 @@ snapshots:
       '@hcengineering/notification': 0.7.0
       '@hcengineering/platform': 0.7.20
       '@hcengineering/preference': 0.7.0
-      '@hcengineering/setting': 0.7.0
+      '@hcengineering/setting': 0.7.382
       '@hcengineering/ui': 0.7.0
 
   '@hcengineering/card@0.7.0':
@@ -4242,7 +4239,7 @@ snapshots:
       '@hcengineering/core': 0.7.26
       '@hcengineering/notification': 0.7.0
       '@hcengineering/platform': 0.7.20
-      '@hcengineering/setting': 0.7.0
+      '@hcengineering/setting': 0.7.382
       '@hcengineering/ui': 0.7.0
 
   '@hcengineering/hr@0.7.0':
@@ -4286,7 +4283,7 @@ snapshots:
       '@hcengineering/core': 0.7.26
       '@hcengineering/platform': 0.7.20
       '@hcengineering/preference': 0.7.0
-      '@hcengineering/setting': 0.7.0
+      '@hcengineering/setting': 0.7.382
       '@hcengineering/ui': 0.7.0
       '@hcengineering/view': 0.7.0
 
@@ -4329,14 +4326,6 @@ snapshots:
       '@hcengineering/platform': 0.7.20
       msgpackr: 1.11.8
 
-  '@hcengineering/setting@0.7.0':
-    dependencies:
-      '@hcengineering/account-client': 0.7.25
-      '@hcengineering/core': 0.7.26
-      '@hcengineering/platform': 0.7.20
-      '@hcengineering/templates': 0.7.0
-      '@hcengineering/ui': 0.7.0
-
   '@hcengineering/setting@0.7.382':
     dependencies:
       '@hcengineering/account-client': 0.7.25
@@ -4374,7 +4363,7 @@ snapshots:
       '@hcengineering/core': 0.7.26
       '@hcengineering/notification': 0.7.0
       '@hcengineering/platform': 0.7.20
-      '@hcengineering/setting': 0.7.0
+      '@hcengineering/setting': 0.7.382
       '@hcengineering/templates': 0.7.0
       '@hcengineering/ui': 0.7.0
 
@@ -5521,9 +5510,11 @@ snapshots:
     optionalDependencies:
       usocket: 0.3.0
 
-  debug@4.4.3:
+  debug@4.4.3(supports-color@7.2.0):
     dependencies:
       ms: 2.1.3
+    optionalDependencies:
+      supports-color: 7.2.0
 
   decimal.js@10.6.0: {}
 
@@ -5875,10 +5866,10 @@ snapshots:
       '@formatjs/icu-messageformat-parser': 2.11.4
       tslib: 2.8.1
 
-  ioredis@6.1.0:
+  ioredis@6.1.0(supports-color@7.2.0):
     dependencies:
       '@ioredis/commands': 2.4.0
-      debug: 4.4.3
+      debug: 4.4.3(supports-color@7.2.0)
       denque: 2.1.0
       redis-errors: 1.2.0
       standard-as-callback: 2.1.0

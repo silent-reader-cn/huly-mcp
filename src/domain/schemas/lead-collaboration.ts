@@ -53,7 +53,7 @@ export const DeleteLeadCommentParamsSchema = Schema.Struct({ ...LeadTargetFields
 
 const UploadFields = {
   filename: AttachmentFileName,
-  contentType: MimeType,
+  contentType: Schema.optional(MimeType),
   filePath: Schema.optionalKey(LocalFilePath),
   fileUrl: Schema.optionalKey(UrlString),
   data: Schema.optionalKey(Base64FileData),

@@ -113,7 +113,12 @@ export type RecruitingRelatedIssueTarget = Schema.Schema.Type<typeof RecruitingR
 
 const RecruitingAttachmentFileFields = {
   filename: AttachmentFileName.annotateKey({ description: "Name of the file to attach to the Recruiting object." }),
-  contentType: MimeType.annotateKey({ description: "MIME type of the file, such as image/png or application/pdf." }),
+  contentType: Schema.optional(
+    MimeType.annotateKey({
+      description:
+        "MIME type of the file, such as image/png or application/pdf. Optional: inferred from the filename extension, falling back to application/octet-stream."
+    })
+  ),
   filePath: Schema.optional(LocalFilePath.annotateKey({ description: UPLOAD_FILE_PATH_DESCRIPTION })),
   fileUrl: Schema.optional(UrlString.annotateKey({ description: UPLOAD_FILE_URL_DESCRIPTION })),
   data: Schema.optional(Base64FileData.annotateKey({ description: UPLOAD_BASE64_DATA_DESCRIPTION })),
@@ -257,7 +262,8 @@ const RECRUITING_MEDIA_FIELD_DESCRIPTIONS: Readonly<Partial<Record<string, strin
   commentId: "Comment ID. Must belong directly to the resolved Recruiting target.",
   attachmentId: "Attachment ID. Must belong directly to the resolved Recruiting target.",
   filename: "Name of the file to attach to the Recruiting object.",
-  contentType: "MIME type of the file, such as image/png or application/pdf.",
+  contentType:
+    "MIME type of the file, such as image/png or application/pdf. Optional: inferred from the filename extension, falling back to application/octet-stream.",
   ...UPLOAD_SOURCE_FIELD_DESCRIPTIONS,
   description: "Optional attachment description. Use null on update to clear it.",
   pinned: "Whether the attachment should be pinned.",

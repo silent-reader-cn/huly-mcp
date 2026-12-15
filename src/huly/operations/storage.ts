@@ -14,7 +14,14 @@ import { BlobId } from "../../domain/schemas/shared.js"
 import type { UploadFileParams, UploadFileResult } from "../../domain/schemas/storage.js"
 import { assertExists } from "../../utils/assertions.js"
 import { type FileFetchError, type FileNotFoundError, type InvalidFileDataError } from "../errors.js"
-import { decodeBase64, fetchFromUrl, HulyStorageClient, readFromFilePath, type StorageClientError } from "../storage.js"
+import {
+  decodeBase64,
+  fetchFromUrl,
+  HulyStorageClient,
+  readFromFilePath,
+  resolveContentType,
+  type StorageClientError
+} from "../storage.js"
 
 type UploadFileError = StorageClientError | InvalidFileDataError | FileNotFoundError | FileFetchError
 
@@ -44,7 +51,11 @@ export const uploadFile = (
         : yield* decodeBase64(assertExists(params.data, "data required when no filePath/fileUrl"))
 
     // Upload to storage
-    const result = yield* storageClient.uploadFile(params.filename, buffer, params.contentType)
+    const result = yield* storageClient.uploadFile(
+      params.filename,
+      buffer,
+      resolveContentType(params.contentType, params.filename)
+    )
 
     return { ...result, blobId: BlobId.make(result.blobId) }
   })

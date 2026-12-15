@@ -154,10 +154,13 @@ describe("CLI catalog", () => {
         ...(spec.behavior?.base64FileInput?.fields ?? [])
       ]
       const unknown = [...spec.positional, ...behaviorFields].filter((field) => !fields.has(field))
-      const optionalPositionals = spec.positional.filter((field) => !required.has(field))
+      // Optional fields may only be positional when they trail every required one, because
+      // positionals are matched by offset and a gap cannot be expressed on a command line.
+      const lastRequired = spec.positional.findLastIndex((field) => required.has(field))
+      const optionalPositionals = spec.positional.filter((field, index) => !required.has(field) && index < lastRequired)
       return [
         ...unknown.map((field) => `${tool.name}: unknown field ${field}`),
-        ...optionalPositionals.map((field) => `${tool.name}: optional positional ${field}`)
+        ...optionalPositionals.map((field) => `${tool.name}: optional positional ${field} used before a required one`)
       ]
     })
 

@@ -34,6 +34,7 @@ import {
   type FileSourceParams,
   getBufferFromParams,
   HulyStorageClient,
+  resolveContentType,
   type StorageClientError,
   validateContentType,
   validateFileSize
@@ -106,7 +107,7 @@ const toFileSourceParams = (params: {
 export const uploadAndAttach = (
   params: {
     readonly filename: AttachmentFileName
-    readonly contentType: MimeType
+    readonly contentType?: MimeType | undefined
     readonly filePath?: LocalFilePath | undefined
     readonly fileUrl?: UrlString | undefined
     readonly data?: Base64FileData | undefined
@@ -122,9 +123,10 @@ export const uploadAndAttach = (
 
     const buffer = yield* getBufferFromParams(toFileSourceParams(params))
     yield* validateFileSize(buffer, params.filename)
-    yield* validateContentType(params.contentType, params.filename)
+    const contentType = resolveContentType(params.contentType, params.filename)
+    yield* validateContentType(contentType, params.filename)
 
-    const uploadResult = yield* storageClient.uploadFile(params.filename, buffer, params.contentType)
+    const uploadResult = yield* storageClient.uploadFile(params.filename, buffer, contentType)
 
     const attachmentId: Ref<HulyAttachment> = generateId()
     const now = yield* Clock.currentTimeMillis
@@ -132,7 +134,7 @@ export const uploadAndAttach = (
       name: params.filename,
       file: uploadResult.blobId,
       size: uploadResult.size,
-      type: params.contentType,
+      type: contentType,
       lastModified: now,
       pinned: params.pinned ?? false,
       ...(params.description !== undefined ? { description: params.description } : {})

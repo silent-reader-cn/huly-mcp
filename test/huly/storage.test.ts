@@ -23,6 +23,7 @@ import {
   isBlockedUrl,
   readFromFilePath,
   type UploadFileResult,
+  contentTypeFromFilename,
   validateContentType,
   validateFileSize
 } from "../../src/huly/storage.js"
@@ -633,6 +634,37 @@ describe("validateContentType", () => {
       yield* validateContentType("application/pdf", "doc.pdf")
       yield* validateContentType("text/plain", "readme.txt")
       yield* validateContentType("application/octet-stream", "data.bin")
+    })
+  )
+
+  it.effect("accepts every content type inferred from a known extension", () =>
+    Effect.gen(function* () {
+      const filenames = [
+        "a.jpg",
+        "a.png",
+        "a.svg",
+        "a.tiff",
+        "a.pdf",
+        "a.docx",
+        "a.pptx",
+        "a.txt",
+        "a.csv",
+        "a.md",
+        "a.html",
+        "a.zip",
+        "a.gz",
+        "a.7z",
+        "a.mp3",
+        "a.mp4",
+        "a.mov",
+        "a.json",
+        "a.xml",
+        "a.js"
+      ]
+
+      for (const filename of filenames) {
+        yield* validateContentType(contentTypeFromFilename(filename), filename)
+      }
     })
   )
 

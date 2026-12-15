@@ -65,7 +65,7 @@ export const ListHrRequestAttachmentsParamsSchema = ListParamsSchema
 export const GetHrRequestAttachmentParamsSchema = Schema.Struct({ ...RequestTarget, ...AttachmentIdField })
 const fileFields = {
   filename: AttachmentFileName,
-  contentType: MimeType,
+  contentType: Schema.optional(MimeType),
   filePath: Schema.optional(LocalFilePath),
   fileUrl: Schema.optional(UrlString),
   data: Schema.optional(Base64FileData),
@@ -129,7 +129,7 @@ const descriptions = {
   limit: `Maximum rows to return (default ${DEFAULT_LIMIT}); total and truncated disclose omitted rows.`,
   body: "Markdown comment body.",
   filename: "Attachment filename.",
-  contentType: "MIME type.",
+  contentType: "MIME type. Optional: inferred from the filename extension, falling back to application/octet-stream.",
   filePath: "Server-local path.",
   fileUrl: "URL fetched by the MCP server.",
   data: "Base64 file content.",

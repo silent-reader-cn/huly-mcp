@@ -255,9 +255,12 @@ const hasExactlyOneUploadSource = (params: {
 export const UploadDriveFileParamsSchema = Schema.Struct({
   drive: DriveIdentifier,
   path: DrivePath.annotate({ description: "Full Drive file path including filename, for example '/Specs/API.md'." }),
-  contentType: MimeType.annotate({
-    description: "MIME type of the file, for example 'text/plain' or 'application/pdf'."
-  }),
+  contentType: Schema.optional(
+    MimeType.annotate({
+      description:
+        "MIME type of the file, for example 'text/plain' or 'application/pdf'. Optional: inferred from the path extension, falling back to application/octet-stream."
+    })
+  ),
   createParents: Schema.optional(
     Schema.Boolean.annotate({
       description: `Create missing parent folders automatically. Defaults to ${DEFAULT_DRIVE_CREATE_PARENTS}.`
@@ -270,9 +273,12 @@ export type UploadDriveFileParams = Schema.Schema.Type<typeof UploadDriveFilePar
 export const UploadDriveFileVersionParamsSchema = Schema.Struct({
   drive: DriveIdentifier,
   file: DriveFileLocator,
-  contentType: MimeType.annotate({
-    description: "MIME type of the new version, for example 'text/plain' or 'application/pdf'."
-  }),
+  contentType: Schema.optional(
+    MimeType.annotate({
+      description:
+        "MIME type of the new version, for example 'text/plain' or 'application/pdf'. Optional: inferred from the file name extension, falling back to application/octet-stream."
+    })
+  ),
   ...UploadSourceFields
 }).pipe(Schema.check(Schema.makeFilter(hasExactlyOneUploadSource)))
 export type UploadDriveFileVersionParams = Schema.Schema.Type<typeof UploadDriveFileVersionParamsSchema>

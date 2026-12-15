@@ -201,7 +201,7 @@ export const DeletePersonCommentResultSchema = Schema.Struct({
 
 const UploadSourceFields = {
   filename: AttachmentFileName,
-  contentType: MimeType,
+  contentType: Schema.optional(MimeType),
   filePath: Schema.optionalKey(LocalFilePath.annotate({ description: UPLOAD_FILE_PATH_DESCRIPTION })),
   fileUrl: Schema.optionalKey(UrlString.annotate({ description: UPLOAD_FILE_URL_DESCRIPTION })),
   data: Schema.optionalKey(

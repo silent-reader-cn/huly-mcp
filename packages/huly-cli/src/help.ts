@@ -18,6 +18,7 @@ import {
 } from "./help-schema.js"
 import { localCliCommands } from "./local-commands.js"
 import { cliFieldOptionHelpRows, cliGlobalOptionHelpRows } from "./cli-options.js"
+import { fieldNameToOptionName } from "./schema-fields.js"
 import { hasExplicitCliConfirmationPolicy } from "./safety-policies.js"
 
 interface HelpRow {
@@ -201,6 +202,15 @@ const leafUsage = (entry: CatalogEntry): CliHelpFragment =>
     `  huly ${entry.spec.path.join(" ")}${entry.spec.positional.map((field) => ` <${field}>`).join("")} [options]`
   )
 
+const positionalAliasNote = (spec: CliCommandSpec): ReadonlyArray<string> =>
+  spec.positional.length === 0
+    ? []
+    : [
+        `Positional arguments can also be passed by name: ${spec.positional
+          .map((field) => `--${fieldNameToOptionName(field)}`)
+          .join(", ")}.`
+      ]
+
 const leafDetails = (entry: CatalogEntry): CliHelpFragment => {
   const operation = operationRegistry.getOperation(entry.toolName)
   const optionRows = [
@@ -213,9 +223,13 @@ const leafDetails = (entry: CatalogEntry): CliHelpFragment => {
     })
   ]
   return CliHelpFragment.make(
-    [entry.spec.description, "", "Options:", ...optionRows.map((row) => `  ${row.syntax}  ${row.description}`)].join(
-      "\n"
-    )
+    [
+      entry.spec.description,
+      "",
+      ...positionalAliasNote(entry.spec).flatMap((note) => [note, ""]),
+      "Options:",
+      ...optionRows.map((row) => `  ${row.syntax}  ${row.description}`)
+    ].join("\n")
   )
 }
 

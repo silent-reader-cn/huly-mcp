@@ -72,7 +72,12 @@ export type GetAttachmentParams = Schema.Schema.Type<typeof GetAttachmentParamsS
 
 const FileSourceFields = {
   filename: AttachmentFileName.annotate({ description: "Name of the file" }),
-  contentType: MimeType.annotate({ description: "MIME type of the file (e.g., 'image/png', 'application/pdf')" }),
+  contentType: Schema.optional(
+    MimeType.annotate({
+      description:
+        "MIME type of the file (e.g., 'image/png', 'application/pdf'). Optional: inferred from the filename extension, falling back to application/octet-stream."
+    })
+  ),
   filePath: Schema.optional(LocalFilePath.annotate({ description: UPLOAD_FILE_PATH_DESCRIPTION })),
   fileUrl: Schema.optional(UrlString.annotate({ description: UPLOAD_FILE_URL_DESCRIPTION })),
   data: Schema.optional(

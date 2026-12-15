@@ -31,7 +31,13 @@ import { HulyClient, type HulyClientOperations } from "../client.js"
 import type { Diagnostics } from "../diagnostics.js"
 import { drive, type DriveSpace, type File, type FileVersion, type Folder } from "../drive-sdk.js"
 import { DrivePathConflictError, DrivePathNotFoundError } from "../errors-drive.js"
-import { getBufferFromParams, HulyStorageClient, validateContentType, validateFileSize } from "../storage.js"
+import {
+  getBufferFromParams,
+  HulyStorageClient,
+  resolveContentType,
+  validateContentType,
+  validateFileSize
+} from "../storage.js"
 import { pathForItem, toDriveItemSummary, toDriveSummary, toFileVersionSummary } from "./drive-mappers.js"
 import { childPath, type NormalizedDrivePath, normalizeDrivePath, parentPathOf } from "./drive-path.js"
 import {
@@ -224,9 +230,10 @@ export const uploadDriveFile = (
 
     const source = uploadSource(params)
     const buffer = yield* getBufferFromParams(source)
-    yield* validateContentType(params.contentType, title)
+    const contentType = resolveContentType(params.contentType, title)
+    yield* validateContentType(contentType, title)
     yield* validateFileSize(buffer, title)
-    const uploaded = yield* storage.uploadFile(title, buffer, params.contentType)
+    const uploaded = yield* storage.uploadFile(title, buffer, contentType)
     const now = yield* Clock.currentTimeMillis
     const versionId = toRef<FileVersion>(generateId())
     const fileId = yield* client.createDoc<File>(drive.class.File, driveSpace._id, {

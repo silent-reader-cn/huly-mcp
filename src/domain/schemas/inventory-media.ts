@@ -42,7 +42,12 @@ const ProductLocatorFields = {
 
 const MediaFileFields = {
   filename: AttachmentFileName.annotateKey({ description: "Name of the file to attach to the inventory product." }),
-  contentType: MimeType.annotateKey({ description: "MIME type of the file, such as image/png or application/pdf." }),
+  contentType: Schema.optional(
+    MimeType.annotateKey({
+      description:
+        "MIME type of the file, such as image/png or application/pdf. Optional: inferred from the filename extension, falling back to application/octet-stream."
+    })
+  ),
   filePath: Schema.optional(LocalFilePath.annotateKey({ description: UPLOAD_FILE_PATH_DESCRIPTION })),
   fileUrl: Schema.optional(UrlString.annotateKey({ description: UPLOAD_FILE_URL_DESCRIPTION })),
   data: Schema.optional(Base64FileData.annotateKey({ description: UPLOAD_BASE64_DATA_DESCRIPTION })),

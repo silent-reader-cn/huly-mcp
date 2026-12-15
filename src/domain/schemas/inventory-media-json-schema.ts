@@ -18,7 +18,8 @@ const INVENTORY_MEDIA_FIELD_DESCRIPTIONS: Readonly<Partial<Record<string, string
   attachmentId: "Product attachment ID. Must belong directly to the resolved inventory product.",
   photoId: "Product photo ID. Must belong directly to the resolved inventory product.",
   filename: "Name of the file to attach to the inventory product.",
-  contentType: "MIME type of the file, such as image/png or application/pdf.",
+  contentType:
+    "MIME type of the file, such as image/png or application/pdf. Optional: inferred from the filename extension, falling back to application/octet-stream.",
   ...UPLOAD_SOURCE_FIELD_DESCRIPTIONS,
   description: "Optional media description. Use null on update to clear it.",
   pinned: "Whether the media item should be pinned.",

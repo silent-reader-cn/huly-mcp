@@ -2,7 +2,8 @@ import { type Cause, Data, type Schema } from "effect"
 
 import type { ToolWarning } from "../../domain/schemas/tool-warnings.js"
 import type { HulyDomainError } from "../../huly/errors.js"
-import { classifyCause } from "../../runtime/cause-exit.js"
+import { classifyCause, firstDefect } from "../../runtime/cause-exit.js"
+import { summarizeUnexpectedFailure } from "../../utils/stderr.js"
 import { domainErrorMessage, formatParseError } from "../error-mapping.js"
 import { classifyDomainFailure } from "./domain-failure-classification.js"
 
@@ -49,17 +50,30 @@ const firstFailureMessage = <E extends { readonly message: string }>(cause: Caus
   return classification._tag === "Failure" ? classification.firstFailure.message : undefined
 }
 
+/**
+ * A defect (an unexpected throw inside Huly SDK or plugin code) carries no typed error, so the
+ * generic message used to hide every detail. Keep the established sentence untouched for clients
+ * that match on it, and append a redacted cause summary so the failure is diagnosable.
+ */
+const unexpectedFailureMessage = (cause: Cause.Cause<unknown>, baseMessage: string): string => {
+  const defect = firstDefect(cause)
+  if (defect === undefined) return baseMessage
+  return `${baseMessage} Cause: ${summarizeUnexpectedFailure(defect)}`
+}
+
 export const formatOperationFailure = (failure: ToolOperationFailure): string => {
   switch (failure._tag) {
     case "ToolDomainFailure":
-      return firstFailureMessage(failure.cause) ?? "An unexpected error occurred"
+      return (
+        firstFailureMessage(failure.cause) ?? unexpectedFailureMessage(failure.cause, "An unexpected error occurred")
+      )
     case "ToolOutputFailure":
       return `Tool ${failure.toolName} produced invalid output`
     case "ToolParseFailure": {
       const classification = classifyCause(failure.cause)
       return classification._tag === "Failure"
         ? `Invalid parameters for ${failure.toolName}: ${formatParseError(classification.firstFailure)}`
-        : "An unexpected error occurred"
+        : unexpectedFailureMessage(failure.cause, "An unexpected error occurred")
     }
     case "ToolProvisionFailure":
       return failure.error.message
@@ -88,7 +102,11 @@ export const describeOperationFailure = (failure: ToolOperationFailure): Operati
       const classification = classifyCause(failure.cause)
       return classification._tag === "Failure"
         ? domainFailureDescription(classification.firstFailure)
-        : { kind: "internal", message: "An unexpected error occurred.", retryable: false }
+        : {
+            kind: "internal",
+            message: unexpectedFailureMessage(failure.cause, "An unexpected error occurred."),
+            retryable: false
+          }
     }
     case "ToolOutputFailure":
       return {

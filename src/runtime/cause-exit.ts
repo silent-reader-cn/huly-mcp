@@ -27,3 +27,11 @@ export const findRecoverableCauseFailure = <E, F extends E>(
   }
   return undefined
 }
+
+/** The first defect (unexpected throw) in a cause, or undefined when there is none. */
+export const firstDefect = (cause: Cause.Cause<unknown>): unknown => {
+  for (const reason of cause.reasons) {
+    if (Cause.isDieReason(reason)) return reason.defect
+  }
+  return undefined
+}

@@ -59,7 +59,12 @@ const ChatMessageAttachmentFileFields = {
   filename: AttachmentFileName.annotate({
     description: "Name of the file to attach to the chat message or thread reply."
   }),
-  contentType: MimeType.annotate({ description: "MIME type of the file, such as image/png or application/pdf." }),
+  contentType: Schema.optional(
+    MimeType.annotate({
+      description:
+        "MIME type of the file, such as image/png or application/pdf. Optional: inferred from the filename extension, falling back to application/octet-stream."
+    })
+  ),
   filePath: Schema.optional(LocalFilePath.annotate({ description: UPLOAD_FILE_PATH_DESCRIPTION })),
   fileUrl: Schema.optional(UrlString.annotate({ description: UPLOAD_FILE_URL_DESCRIPTION })),
   data: Schema.optional(Base64FileData.annotate({ description: UPLOAD_BASE64_DATA_DESCRIPTION })),
@@ -165,7 +170,8 @@ const CHAT_MESSAGE_ATTACHMENT_FIELD_DESCRIPTIONS = {
   limit: `Maximum number of matching attachments to return (default: ${DEFAULT_LIMIT}).`,
   attachmentId: "Attachment ID. Must belong directly to the resolved chat message target.",
   filename: "Name of the file to attach to the chat message or thread reply.",
-  contentType: "MIME type of the file, such as image/png or application/pdf.",
+  contentType:
+    "MIME type of the file, such as image/png or application/pdf. Optional: inferred from the filename extension, falling back to application/octet-stream.",
   ...UPLOAD_SOURCE_FIELD_DESCRIPTIONS,
   description: "Optional attachment description. Use null on update to clear it.",
   pinned: "Whether the attachment should be pinned."

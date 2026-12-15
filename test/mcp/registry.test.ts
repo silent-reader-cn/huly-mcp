@@ -197,6 +197,15 @@ describe("formatOperationFailure", () => {
       ).toBe("provision failed")
     })
   )
+
+  it("appends a redacted cause summary to unexpected defects", () => {
+    const message = formatOperationFailure(
+      new ToolDomainFailure({ cause: Cause.die(new Error("token=sk-live")), warnings: [] })
+    )
+
+    expect(message).toBe("An unexpected error occurred Cause: Error: token=<redacted>")
+    expect(message).not.toContain("sk-live")
+  })
 })
 
 describe("describeOperationFailure", () => {

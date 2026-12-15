@@ -1,5 +1,7 @@
 import { Schema } from "effect"
 
+import { summarizeUnexpectedFailure } from "../../../src/utils/stderr.js"
+
 import type { OperationFailureDescription, OperationFailureKind } from "../../../src/mcp/tools/registry.js"
 import type { CliInputError } from "./input.js"
 import type { CliRuntimeError } from "./render.js"
@@ -23,7 +25,7 @@ export const CliFailureCodeSchema = Schema.Literals([
 ])
 export type CliFailureCode = Schema.Schema.Type<typeof CliFailureCodeSchema>
 
-export const CliFailureDetailsSchema = Schema.Struct({ tag: Schema.String })
+export const CliFailureDetailsSchema = Schema.Struct({ tag: Schema.String, cause: Schema.optionalKey(Schema.String) })
 export const CliFailureSchema = Schema.Struct({
   code: CliFailureCodeSchema,
   message: Schema.String,
@@ -101,11 +103,12 @@ const failureFromKnownError = (error: CliInputError | CliRuntimeError): CliFailu
 const isCliInputError = (error: CliInputError | CliRuntimeError): error is CliInputError =>
   error._tag === "CliInputError"
 
-const internalFailure = (): CliFailure =>
+const internalFailure = (error: unknown): CliFailure =>
   Schema.decodeUnknownSync(CliFailureSchema)({
     code: "INTERNAL_ERROR",
     message: "The CLI encountered an internal error.",
-    retryable: false
+    retryable: false,
+    details: { tag: "unexpected", cause: summarizeUnexpectedFailure(error) }
   })
 
 export const presentCliFailure = (
@@ -114,7 +117,7 @@ export const presentCliFailure = (
   isKnown: (error: unknown) => error is CliInputError | CliRuntimeError
 ): CliFailurePresentation => {
   const known = isKnown(error)
-  const failure = known ? failureFromKnownError(error) : internalFailure()
+  const failure = known ? failureFromKnownError(error) : internalFailure(error)
   const kind: OperationFailureKind = known ? (isCliInputError(error) ? "input" : error.kind) : "internal"
   return {
     exitStatus: CLI_FAILURE_CONTRACT[kind].exitStatus,

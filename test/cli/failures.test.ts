@@ -86,7 +86,8 @@ describe("CLI automation failure contract", () => {
     expect(JSON.parse(presentation.stderr)).toEqual({
       code: "INTERNAL_ERROR",
       message: "The CLI encountered an internal error.",
-      retryable: false
+      retryable: false,
+      details: { tag: "unexpected", cause: "Error: token=<redacted>" }
     })
   })
 

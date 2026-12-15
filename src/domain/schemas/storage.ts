@@ -10,7 +10,12 @@ import {
 
 const UploadFileParamsBase = Schema.Struct({
   filename: NonEmptyString.annotate({ description: "Name of the file (e.g., 'screenshot.png')" }),
-  contentType: MimeType.annotate({ description: "MIME type of the file (e.g., 'image/png', 'application/pdf')" }),
+  contentType: Schema.optional(
+    MimeType.annotate({
+      description:
+        "MIME type of the file (e.g., 'image/png', 'application/pdf'). Optional: inferred from the filename extension, falling back to application/octet-stream."
+    })
+  ),
   filePath: Schema.optional(Schema.String.annotate({ description: UPLOAD_FILE_PATH_DESCRIPTION })),
   fileUrl: Schema.optional(Schema.String.annotate({ description: UPLOAD_FILE_URL_DESCRIPTION })),
   data: Schema.optional(Schema.String.annotate({ description: UPLOAD_BASE64_DATA_DESCRIPTION }))

@@ -1,10 +1,12 @@
 import type { Server } from "node:http"
-import { ConfigProvider, Deferred, Effect, Fiber, Layer, Schedule } from "effect"
+import { ConfigProvider, Data, Deferred, Effect, Fiber, Layer, Schedule } from "effect"
 import { expect, it } from "vitest"
 
 import { makeServerStartup } from "../../src/runtime/server-startup.js"
 import { HttpServerFactoryService } from "../../src/mcp/http-transport.js"
 import { makeTestHttpServerFactory } from "../mcp/http-test-support.js"
+
+class StartupNotServedError extends Data.TaggedError("StartupNotServedError")<{ readonly status: number }> {}
 
 it("keeps standalone direct HTTP discovery available and closes its listener on interruption", async () => {
   const environment = {
@@ -59,6 +61,15 @@ it("keeps standalone direct HTTP discovery available and closes its listener on 
               })
             ).pipe(
               Effect.timeout("100 millis"),
+              // The listener answers 503 "service unavailable" until the request handler is
+              // attached, so a successful connection is not yet proof that the server is serving.
+              Effect.flatMap((response) =>
+                response.status === 200
+                  ? Effect.succeed(response)
+                  : Effect.promise(() => response.text()).pipe(
+                      Effect.andThen(Effect.fail(new StartupNotServedError({ status: response.status })))
+                    )
+              ),
               Effect.retry(Schedule.spaced("10 millis")),
               Effect.timeout("2 seconds")
             )
